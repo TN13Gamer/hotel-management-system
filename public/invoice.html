@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tax Invoice — AuraStay Grand Hotel</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div class="container" style="max-width:860px;">
+    <div class="no-print" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+      <a href="javascript:history.back()" class="btn btn-outline btn-sm">&larr; Back</a>
+      <button onclick="window.print()" class="btn btn-primary">Print / Save PDF</button>
+    </div>
+    <div id="invoiceContainer" class="card" style="padding:2rem;">
+      <p style="color:var(--muted);">Loading tax invoice...</p>
+    </div>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get('id');
+    const container = document.getElementById('invoiceContainer');
+    const fmt = (n) => '₹' + Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    async function loadInvoice() {
+      if (!id) {
+        container.innerHTML = '<p style="color:var(--danger);">Missing booking ID.</p>';
+        return;
+      }
+      const res = await fetch('/api/v1/public/bookings/' + encodeURIComponent(id) + '/invoice');
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        container.innerHTML = `<p style="color:var(--danger);">${json.message || 'Could not load invoice'}</p>`;
+        return;
+      }
+      const d = json.data;
+      const b = d.booking;
+      const t = d.taxBreakdown;
+      container.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:start;border-bottom:2px solid var(--primary);padding-bottom:1rem;margin-bottom:1.25rem;flex-wrap:wrap;gap:1rem;">
+          <div>
+            <h1 style="color:var(--primary-dark);font-size:1.5rem;">${d.hotel.name}</h1>
+            <p style="font-size:0.86rem;color:var(--muted);">${d.hotel.address}</p>
+            <p style="font-size:0.86rem;color:var(--muted);">Phone: ${d.hotel.phone} | Email: ${d.hotel.email}</p>
+            <p style="font-size:0.86rem;font-weight:700;">GSTIN: ${d.hotel.gstin}</p>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:1.2rem;font-weight:800;color:var(--primary);">TAX INVOICE</div>
+            <div style="font-size:0.9rem;">Invoice #: <strong>${d.invoiceNumber}</strong></div>
+            <div style="font-size:0.9rem;">Booking Code: <strong>${b.bookingCode}</strong></div>
+            <div style="font-size:0.82rem;color:var(--muted);">Issued: ${new Date(d.issuedAt).toLocaleString()}</div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem;">
+          <div>
+            <div style="font-size:0.76rem;color:var(--muted);text-transform:uppercase;font-weight:700;">Billed To</div>
+            <div style="font-weight:700;font-size:1.05rem;">${b.guestName}</div>
+            <div style="font-size:0.9rem;">Phone: ${b.guestPhone}</div>
+            ${b.guestEmail ? `<div style="font-size:0.9rem;">Email: ${b.guestEmail}</div>` : ''}
+          </div>
+          <div>
+            <div style="font-size:0.76rem;color:var(--muted);text-transform:uppercase;font-weight:700;">Stay Details</div>
+            <div style="font-size:0.9rem;">Room: <strong>${b.roomNumber} (${b.roomCategory})</strong></div>
+            <div style="font-size:0.9rem;">Check-in: <strong>${b.checkInDate}</strong> | Check-out: <strong>${b.checkOutDate}</strong></div>
+            <div style="font-size:0.9rem;">Duration: <strong>${b.nights} night(s)</strong> | Guests: <strong>${b.guestsCount}</strong></div>
+            <div style="font-size:0.9rem;">Status: <strong>${b.status}</strong> (${b.paymentStatus})</div>
+          </div>
+        </div>
+
+        <table style="margin-bottom:1.25rem;">
+          <thead>
+            <tr>
+              <th>Description</th>
+              <th>Nights</th>
+              <th>Taxable Value</th>
+              <th>CGST (${t.cgstPercent}%)</th>
+              <th>SGST (${t.sgstPercent}%)</th>
+              <th>Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Room Tariff — Room ${b.roomNumber} (${b.roomCategory})</td>
+              <td>${b.nights}</td>
+              <td>${fmt(t.taxableValue)}</td>
+              <td>${fmt(t.cgstAmount)}</td>
+              <td>${fmt(t.sgstAmount)}</td>
+              <td><strong>${fmt(t.grandTotal)}</strong></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div style="display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;align-items:start;">
+          <div style="flex:1;min-width:260px;">
+            <h4 style="margin-bottom:0.5rem;">Payment Ledger</h4>
+            ${d.payments.length === 0 ? '<p style="font-size:0.85rem;color:var(--muted);">No payments recorded yet.</p>' : `
+              <table>
+                <thead><tr><th>Date</th><th>Mode</th><th>Type</th><th>Ref</th><th>Amount</th></tr></thead>
+                <tbody>
+                  ${d.payments.map(p => `
+                    <tr>
+                      <td>${p.createdAt.slice(0,10)}</td>
+                      <td>${p.method}</td>
+                      <td>${p.type}</td>
+                      <td>${p.referenceNo || '-'}</td>
+                      <td>${fmt(p.amount)}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            `}
+          </div>
+          <div style="min-width:250px;background:var(--surface-alt);padding:1rem;border-radius:10px;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:0.4rem;"><span>Room Subtotal:</span><span>${fmt(b.roomSubtotal)}</span></div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:0.4rem;"><span>Total GST (${t.gstPercent}%):</span><span>${fmt(b.taxAmount)}</span></div>
+            <div style="display:flex;justify-content:space-between;font-weight:700;border-top:1px solid var(--border);padding-top:0.4rem;margin-bottom:0.4rem;"><span>Grand Total:</span><span>${fmt(b.totalAmount)}</span></div>
+            <div style="display:flex;justify-content:space-between;color:var(--success);margin-bottom:0.4rem;"><span>Paid Amount:</span><span>${fmt(b.paidAmount)}</span></div>
+            <div style="display:flex;justify-content:space-between;font-weight:800;font-size:1.05rem;color:${b.balanceAmount > 0 ? 'var(--danger)' : 'var(--success)'};"><span>Balance Due:</span><span>${fmt(b.balanceAmount)}</span></div>
+          </div>
+        </div>
+      `;
+    }
+    loadInvoice();
+  </script>
+</body>
+</html>
