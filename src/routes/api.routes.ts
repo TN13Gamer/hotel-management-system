@@ -17,7 +17,7 @@ import {
   listHousekeepingTasks,
   updateHousekeepingTask,
 } from '../services/housekeeping.service.js';
-import { getDashboardSummary, runNightAudit } from '../services/report.service.js';
+import { getDashboardSummary, getRoomCalendar, runNightAudit } from '../services/report.service.js';
 import { env } from '../config/env.js';
 
 export const apiRouter = new Hono<AppEnv>();
@@ -300,6 +300,12 @@ apiRouter.patch('/housekeeping/:id', requireAuth(), requireRoles([...ALL_STAFF_R
 
 apiRouter.get('/reports/summary', requireAuth(), requireRoles([...STAFF_ROLES]), (c) => {
   return c.json({ success: true, data: getDashboardSummary() });
+});
+
+apiRouter.get('/calendar', requireAuth(), requireRoles([...STAFF_ROLES]), (c) => {
+  const start = c.req.query('start') || undefined;
+  const days = Math.min(21, Math.max(5, Number(c.req.query('days') || 10)));
+  return c.json({ success: true, data: getRoomCalendar(start, days) });
 });
 
 apiRouter.post('/reports/night-audit', requireAuth(), requireRoles(['Admin', 'Manager']), (c) => {

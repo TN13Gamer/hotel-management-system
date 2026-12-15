@@ -3,7 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AuraStay Grand Hotel — Online Booking Portal</title>
+  <title>AuraStay Grand Hotel — Luxury Stays &amp; Online Reservations</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <link rel="stylesheet" href="/css/styles.css" />
 </head>
 <body>
@@ -11,33 +15,43 @@
     <div class="brand">
       <div class="brand-badge">AS</div>
       <div>
-        <div>AuraStay Grand Hotel</div>
-        <div style="font-size:0.72rem;opacity:0.75;font-weight:400;">Residency Road, Bengaluru</div>
+        <div class="serif" style="font-size:1.2rem;">AuraStay Grand</div>
+        <div style="font-size:0.72rem;opacity:0.78;font-weight:400;">Residency Road, Bengaluru</div>
       </div>
     </div>
     <nav class="nav-links">
       <a href="#rooms">Rooms &amp; Suites</a>
+      <a href="#amenities">Amenities</a>
       <a href="#lookup">My Booking</a>
-      <a href="/pms.html" class="btn btn-accent btn-sm">Staff PMS Portal</a>
+      <a href="/pms.html" class="btn btn-accent btn-sm"><i class="fa-solid fa-key"></i> Staff PMS</a>
     </nav>
   </header>
 
   <section class="hero">
-    <h1>Reserve Your Stay at AuraStay Grand</h1>
-    <p>Real-time room inventory, transparent GST billing, instant reservation codes, and seamless front-desk check-in.</p>
+    <div class="hero-inner">
+      <div class="hero-eyebrow"><i class="fa-solid fa-star"></i> Boutique Urban Sanctuary</div>
+      <h1>Timeless Comfort, Effortless Reservations</h1>
+      <p>Experience serene courtyard suites, transparent GST billing, instant reservation codes, and seamless front-desk arrival at AuraStay Grand Hotel.</p>
+      <div class="hero-perks">
+        <span><i class="fa-solid fa-bolt"></i> Real-Time Inventory</span>
+        <span><i class="fa-solid fa-file-invoice"></i> Instant GST Invoice</span>
+        <span><i class="fa-solid fa-wifi"></i> Auto Wi-Fi on Check-In</span>
+        <span><i class="fa-solid fa-shield-halved"></i> Zero Double-Booking</span>
+      </div>
+    </div>
   </section>
 
   <form id="searchForm" class="search-card">
     <div class="field">
-      <label for="checkIn">Check-in Date</label>
+      <label for="checkIn"><i class="fa-regular fa-calendar"></i> Check-in Date</label>
       <input type="date" id="checkIn" required />
     </div>
     <div class="field">
-      <label for="checkOut">Check-out Date</label>
+      <label for="checkOut"><i class="fa-regular fa-calendar-check"></i> Check-out Date</label>
       <input type="date" id="checkOut" required />
     </div>
     <div class="field">
-      <label for="guestsCount">Guests</label>
+      <label for="guestsCount"><i class="fa-solid fa-user-group"></i> Guests</label>
       <select id="guestsCount">
         <option value="1">1 Guest</option>
         <option value="2" selected>2 Guests</option>
@@ -47,7 +61,7 @@
       </select>
     </div>
     <div class="field">
-      <label for="categoryFilter">Room Category</label>
+      <label for="categoryFilter"><i class="fa-solid fa-bed"></i> Room Category</label>
       <select id="categoryFilter">
         <option value="">All Categories</option>
         <option value="Standard">Standard</option>
@@ -57,38 +71,92 @@
       </select>
     </div>
     <div>
-      <button type="submit" class="btn btn-primary" style="width:100%;">Check Availability</button>
+      <button type="submit" class="btn btn-primary" style="width:100%;"><i class="fa-solid fa-magnifying-glass"></i> Check Availability</button>
     </div>
   </form>
 
   <main class="container">
-    <section id="rooms" style="margin-bottom:2.5rem;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:0.5rem;">
+    <section id="rooms" style="margin-bottom:2.8rem;">
+      <div style="display:flex;justify-content:space-between;align-items:end;margin-bottom:1.25rem;flex-wrap:wrap;gap:0.75rem;">
         <div>
-          <h2 id="roomsHeading">Available Rooms &amp; Suites</h2>
-          <p id="roomsSub" style="color:var(--muted);font-size:0.9rem;">Select dates above to view real-time availability and instant tariff.</p>
+          <h2 id="roomsHeading" style="font-size:1.85rem;">Curated Rooms &amp; Suites</h2>
+          <p id="roomsSub" style="color:var(--muted);font-size:0.94rem;">Select your dates above to verify live room inventory and transparent pricing.</p>
         </div>
       </div>
       <div id="roomsGrid" class="grid-cards"></div>
     </section>
 
+    <section id="amenities">
+      <h2 style="font-size:1.7rem;margin-bottom:0.35rem;">Signature Hospitality</h2>
+      <p style="color:var(--muted);font-size:0.94rem;">Crafted for leisure retreats and business travelers alike.</p>
+      <div class="amenities-strip">
+        <div class="amenity-box">
+          <div class="amenity-icon"><i class="fa-solid fa-bell-concierge"></i></div>
+          <div>
+            <strong>24×7 Front Desk &amp; Express Arrival</strong>
+            <p style="font-size:0.84rem;color:var(--muted);margin-top:0.2rem;">Instant check-in workflow with automated room Wi-Fi credentials.</p>
+          </div>
+        </div>
+        <div class="amenity-box">
+          <div class="amenity-icon"><i class="fa-solid fa-broom"></i></div>
+          <div>
+            <strong>Spotless Turnover Guarantee</strong>
+            <p style="font-size:0.84rem;color:var(--muted);margin-top:0.2rem;">Synchronized housekeeping inspections after every guest check-out.</p>
+          </div>
+        </div>
+        <div class="amenity-box">
+          <div class="amenity-icon"><i class="fa-solid fa-receipt"></i></div>
+          <div>
+            <strong>GST Compliant Invoices</strong>
+            <p style="font-size:0.84rem;color:var(--muted);margin-top:0.2rem;">Automatic CGST/SGST itemization downloadable anytime via booking code.</p>
+          </div>
+        </div>
+        <div class="amenity-box">
+          <div class="amenity-icon"><i class="fa-solid fa-mug-saucer"></i></div>
+          <div>
+            <strong>Courtyard Lounge &amp; Dining</strong>
+            <p style="font-size:0.84rem;color:var(--muted);margin-top:0.2rem;">Complimentary artisanal tea/coffee setup and private balcony options.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section id="lookup" class="card" style="margin-bottom:2rem;">
-      <h2 style="margin-bottom:0.4rem;">Track Your Reservation &amp; GST Invoice</h2>
-      <p style="color:var(--muted);font-size:0.9rem;margin-bottom:1rem;">Enter your Booking Code (e.g., <code>AUR-1001</code>) or registered phone number.</p>
-      <form id="lookupForm" style="display:flex;gap:0.75rem;flex-wrap:wrap;align-items:end;">
-        <div class="field" style="flex:1;min-width:200px;">
+      <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:0.4rem;">
+        <div class="amenity-icon" style="width:38px;height:38px;"><i class="fa-solid fa-ticket"></i></div>
+        <div>
+          <h2 style="font-size:1.45rem;">Track Your Reservation &amp; GST Invoice</h2>
+          <p style="color:var(--muted);font-size:0.88rem;">Enter your Booking Code (e.g., <code>AUR-1001</code>) or registered phone number.</p>
+        </div>
+      </div>
+      <form id="lookupForm" style="display:flex;gap:0.85rem;flex-wrap:wrap;align-items:end;margin-top:1rem;">
+        <div class="field" style="flex:1;min-width:210px;">
           <label for="lookupCode">Booking Code</label>
           <input type="text" id="lookupCode" placeholder="AUR-1001" />
         </div>
-        <div class="field" style="flex:1;min-width:200px;">
+        <div class="field" style="flex:1;min-width:210px;">
           <label for="lookupPhone">Phone Number (optional)</label>
           <input type="text" id="lookupPhone" placeholder="+919845011223" />
         </div>
-        <button type="submit" class="btn btn-primary">Find Booking</button>
+        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-search"></i> Find Booking</button>
       </form>
       <div id="lookupResults" style="margin-top:1.25rem;"></div>
     </section>
   </main>
+
+  <footer class="site-footer">
+    <div class="container" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:1.5rem;padding:0;">
+      <div>
+        <div class="serif" style="font-size:1.25rem;color:#fff;margin-bottom:0.3rem;">AuraStay Grand Hotel</div>
+        <div>142 Residency Road, Bengaluru - 560025, Karnataka</div>
+        <div>reservations@aurastay.in &bull; +91 80 4123 9800</div>
+      </div>
+      <div style="text-align:right;">
+        <div>Check-in: 14:00 &bull; Check-out: 11:00</div>
+        <div style="margin-top:0.35rem;"><a href="/pms.html" style="color:var(--accent);font-weight:600;">Staff PMS Login &rarr;</a></div>
+      </div>
+    </div>
+  </footer>
 
   <!-- Guest Booking Modal -->
   <div id="bookingModal" class="modal-backdrop">
@@ -99,7 +167,7 @@
       </div>
       <form id="bookForm" class="form-grid">
         <input type="hidden" id="bookRoomId" />
-        <div class="full card" style="background:var(--accent-soft);border-color:#edd7a3;padding:0.85rem;">
+        <div class="full card" style="background:var(--accent-soft);border-color:rgba(200,162,83,0.45);padding:0.95rem;">
           <div id="quoteSummary" style="font-size:0.9rem;"></div>
         </div>
         <div class="field full">
@@ -132,7 +200,7 @@
         </div>
         <div class="full" style="display:flex;justify-content:flex-end;gap:0.65rem;margin-top:0.5rem;">
           <button type="button" class="btn btn-outline" id="cancelModalBtn">Cancel</button>
-          <button type="submit" class="btn btn-primary">Confirm Reservation</button>
+          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Confirm Reservation</button>
         </div>
       </form>
       <div id="bookingConfirmation" class="hidden" style="margin-top:1rem;"></div>

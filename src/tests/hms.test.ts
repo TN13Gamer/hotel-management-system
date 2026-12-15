@@ -172,4 +172,59 @@ describe('AuraStay Hotel Management System API', () => {
     const summary = (await adminRes.json()) as { data: { kpis: { occupancyRate: number }; rooms: { totalRooms: number } } };
     expect(summary.data.rooms.totalRooms).toBe(10);
   });
+
+  it('supports availability calendar, guest VIP toggle, invoice lookup, refunds, and night audit', async () => {
+    const badLogin = await app.request('/api/v1/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: 'admin', password: 'wrong' }),
+    });
+    expect(badLogin.status).toBe(401);
+
+    const calRes = await app.request('/api/v1/calendar?days=7', {
+      headers: { Authorization: `Bearer ${adminToken}` },
+    });
+    expect(calRes.status).toBe(200);
+    const calJson = (await calRes.json()) as { data: { dates: string[]; rooms: Array<{ roomNumber: string }> } };
+    expect(calJson.data.dates).toHaveLength(7);
+    expect(calJson.data.rooms).toHaveLength(10);
+
+    const lookupRes = await app.request('/api/v1/public/bookings/lookup?code=AUR-1001');
+    expect(lookupRes.status).toBe(200);
+    const lookupJson = (await lookupRes.json()) as { data: Array<{ guestId: string; bookingCode: string }> };
+    expect(lookupJson.data[0].bookingCode).toBe('AUR-1001');
+
+    const invRes = await app.request('/api/v1/public/bookings/AUR-1001/invoice');
+    expect(invRes.status).toBe(200);
+    const invJson = (await invRes.json()) as { data: { invoiceNumber: string; taxBreakdown: { gstPercent: number } } };
+    expect(invJson.data.invoiceNumber).toBe('INV-AUR-1001');
+    expect(invJson.data.taxBreakdown.gstPercent).toBe(12);
+
+    const vipRes = await app.request(`/api/v1/guests/${lookupJson.data[0].guestId}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${adminToken}` },
+      body: JSON.stringify({ vip: false }),
+    });
+    expect(vipRes.status).toBe(200);
+
+    const refundRes = await app.request('/api/v1/payments', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${adminToken}` },
+      body: JSON.stringify({
+        bookingId: 'AUR-1001',
+        amount: 500,
+        method: 'UPI',
+        type: 'Refund',
+      }),
+    });
+    expect(refundRes.status).toBe(201);
+
+    const auditRes = await app.request('/api/v1/reports/night-audit', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${adminToken}` },
+    });
+    expect(auditRes.status).toBe(200);
+    const auditJson = (await auditRes.json()) as { data: { auditId: string } };
+    expect(auditJson.data.auditId).toMatch(/^aud_/);
+  });
 });

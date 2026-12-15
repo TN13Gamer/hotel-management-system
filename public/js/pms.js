@@ -1,9 +1,24 @@
 const fmt = (n) => '₹' + Number(n || 0).toLocaleString('en-IN');
 
+const ROOM_IMAGES = {
+  Standard: '/images/room-standard.jpg',
+  Deluxe: '/images/room-deluxe.jpg',
+  'Executive Suite': '/images/room-suite.jpg',
+  'Family Villa': '/images/room-villa.jpg',
+};
+
 let token = localStorage.getItem('aurastay_token') || '';
 let currentUser = null;
-let cachedRooms = [];
 let cachedPayments = [];
+
+const savedTheme = localStorage.getItem('aurastay_theme') || 'light';
+document.documentElement.setAttribute('data-theme', savedTheme);
+
+document.getElementById('themeToggleBtn').addEventListener('click', () => {
+  const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', cur);
+  localStorage.setItem('aurastay_theme', cur);
+});
 
 const loginView = document.getElementById('loginView');
 const appShell = document.getElementById('appShell');
@@ -11,7 +26,7 @@ const toastEl = document.getElementById('toast');
 
 function showToast(msg, isErr = false) {
   toastEl.textContent = msg;
-  toastEl.style.background = isErr ? '#991b1b' : '#0a3540';
+  toastEl.style.background = isErr ? '#991b1b' : '#092e38';
   toastEl.classList.add('show');
   setTimeout(() => toastEl.classList.remove('show'), 3200);
 }
@@ -29,9 +44,7 @@ async function apiFetch(url, options = {}) {
   });
   const json = await res.json();
   if (!res.ok) {
-    if (res.status === 401) {
-      logout();
-    }
+    if (res.status === 401) logout();
     throw new Error(json.message || 'Request failed');
   }
   return json.data;
@@ -125,6 +138,7 @@ document.querySelectorAll('.nav-tab').forEach((btn) => {
 async function loadTabData(tabName) {
   try {
     if (tabName === 'overview') await loadOverview();
+    if (tabName === 'calendar') await loadCalendar();
     if (tabName === 'rooms') await loadRooms();
     if (tabName === 'bookings') await loadBookings();
     if (tabName === 'guests') await loadGuests();
@@ -141,43 +155,152 @@ async function loadOverview() {
   const k = data.kpis;
   const r = data.rooms;
   document.getElementById('kpiGrid').innerHTML = `
-    <div class="kpi-card"><div class="kpi-label">Occupancy Rate</div><div class="kpi-value">${k.occupancyRate}%</div><div style="font-size:0.8rem;color:var(--muted);">${r.occupiedRooms} / ${r.totalRooms} rooms occupied</div></div>
-    <div class="kpi-card"><div class="kpi-label">ADR / RevPAR</div><div class="kpi-value">${fmt(k.adr)}</div><div style="font-size:0.8rem;color:var(--muted);">RevPAR: ${fmt(k.revPar)}</div></div>
-    <div class="kpi-card"><div class="kpi-label">Collected Revenue</div><div class="kpi-value">${fmt(k.totalCollected)}</div><div style="font-size:0.8rem;color:var(--muted);">Pending Dues: ${fmt(k.pendingDues)}</div></div>
-    <div class="kpi-card"><div class="kpi-label">Active Stays</div><div class="kpi-value">${k.activeStays}</div><div style="font-size:0.8rem;color:var(--muted);">Upcoming: ${k.upcomingBookings} | HK Tasks: ${k.pendingHousekeeping}</div></div>
+    <div class="kpi-card">
+      <div>
+        <div class="kpi-label">Occupancy Rate</div>
+        <div class="kpi-value">${k.occupancyRate}%</div>
+        <div style="font-size:0.8rem;color:var(--muted);">${r.occupiedRooms} / ${r.totalRooms} rooms occupied</div>
+      </div>
+      <div class="kpi-icon"><i class="fa-solid fa-bed"></i></div>
+    </div>
+    <div class="kpi-card">
+      <div>
+        <div class="kpi-label">ADR / RevPAR</div>
+        <div class="kpi-value">${fmt(k.adr)}</div>
+        <div style="font-size:0.8rem;color:var(--muted);">RevPAR: ${fmt(k.revPar)}</div>
+      </div>
+      <div class="kpi-icon"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+    </div>
+    <div class="kpi-card">
+      <div>
+        <div class="kpi-label">Collected Revenue</div>
+        <div class="kpi-value">${fmt(k.totalCollected)}</div>
+        <div style="font-size:0.8rem;color:var(--muted);">Pending Dues: ${fmt(k.pendingDues)}</div>
+      </div>
+      <div class="kpi-icon"><i class="fa-solid fa-wallet"></i></div>
+    </div>
+    <div class="kpi-card">
+      <div>
+        <div class="kpi-label">Active Stays</div>
+        <div class="kpi-value">${k.activeStays}</div>
+        <div style="font-size:0.8rem;color:var(--muted);">Upcoming: ${k.upcomingBookings} &bull; HK Tasks: ${k.pendingHousekeeping}</div>
+      </div>
+      <div class="kpi-icon"><i class="fa-solid fa-bell-concierge"></i></div>
+    </div>
   `;
 
+  const maxCat = Math.max(1, ...data.revenueByCategory.map((c) => Number(c.revenue)));
   document.getElementById('catBreakdown').innerHTML = data.revenueByCategory
-    .map((c) => `<div style="display:flex;justify-content:space-between;padding:0.45rem 0;border-bottom:1px solid var(--border);"><span>${c.category} (${c.bookings})</span><strong>${fmt(c.revenue)}</strong></div>`)
+    .map((c) => {
+      const pct = Math.round((Number(c.revenue) / maxCat) * 100);
+      return `
+        <div style="margin-bottom:0.85rem;">
+          <div style="display:flex;justify-content:space-between;font-size:0.88rem;">
+            <span><strong>${c.category}</strong> (${c.bookings} stays)</span>
+            <strong>${fmt(c.revenue)}</strong>
+          </div>
+          <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+        </div>`;
+    })
     .join('');
 
+  const maxSrc = Math.max(1, ...data.revenueBySource.map((s) => Number(s.revenue)));
   document.getElementById('sourceBreakdown').innerHTML = data.revenueBySource
-    .map((s) => `<div style="display:flex;justify-content:space-between;padding:0.45rem 0;border-bottom:1px solid var(--border);"><span>${s.source} (${s.bookings})</span><strong>${fmt(s.revenue)}</strong></div>`)
+    .map((s) => {
+      const pct = Math.round((Number(s.revenue) / maxSrc) * 100);
+      return `
+        <div style="margin-bottom:0.85rem;">
+          <div style="display:flex;justify-content:space-between;font-size:0.88rem;">
+            <span><strong>${s.source}</strong> (${s.bookings} stays)</span>
+            <strong>${fmt(s.revenue)}</strong>
+          </div>
+          <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+        </div>`;
+    })
     .join('');
 }
+
+async function loadCalendar() {
+  const cal = await apiFetch('/api/v1/calendar?days=10');
+  const thead = `
+    <thead>
+      <tr>
+        <th>Room</th>
+        ${cal.dates.map((d) => `<th style="text-align:center;">${d.slice(5)}</th>`).join('')}
+      </tr>
+    </thead>`;
+  const tbody = cal.rooms
+    .map(
+      (r) => `
+      <tr>
+        <td><strong>${r.roomNumber}</strong><div style="font-size:0.72rem;color:var(--muted);">${r.category}</div></td>
+        ${r.cells
+          .map((c) =>
+            c.bookingCode
+              ? `<td><div class="cal-cell-booked ${c.bookingStatus === 'Checked In' ? 'cal-cell-in' : ''}" title="${c.guestName} (${c.bookingStatus})">${c.bookingCode}</div></td>`
+              : `<td><div class="cal-cell-open">Open</div></td>`,
+          )
+          .join('')}
+      </tr>`,
+    )
+    .join('');
+  document.getElementById('calendarTable').innerHTML = `${thead}<tbody>${tbody}</tbody>`;
+}
+
+document.getElementById('refreshCalBtn').addEventListener('click', loadCalendar);
 
 async function loadRooms() {
   const status = document.getElementById('roomStatusFilter').value;
   const rooms = await apiFetch('/api/v1/rooms' + (status ? `?status=${encodeURIComponent(status)}` : ''));
-  cachedRooms = rooms;
   document.getElementById('pmsRoomsGrid').innerHTML = rooms
-    .map((r) => `
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;">
-          <strong style="font-size:1.1rem;">Room ${r.roomNumber}</strong>
-          ${statusBadge(r.status)}
+    .map((r) => {
+      const img = ROOM_IMAGES[r.category] || '/images/room-standard.jpg';
+      return `
+      <div class="card room-card">
+        <div class="room-photo-wrap" style="height:145px;">
+          <img class="room-photo" src="${img}" alt="Room ${r.roomNumber}" />
+          <span class="room-photo-tag">Floor ${r.floor} &bull; ${r.category}</span>
+          <div class="room-price-pill">${fmt(r.baseRate)}<span>/nt</span></div>
         </div>
-        <div style="font-size:0.86rem;color:var(--muted);margin-bottom:0.65rem;">${r.category} • Floor ${r.floor} • ${fmt(r.baseRate)}/night</div>
-        <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
-          ${['Available', 'Dirty', 'Maintenance']
-            .filter((s) => s !== r.status && r.status !== 'Occupied')
-            .map((s) => `<button class="btn btn-outline btn-sm" onclick="setRoomStatus('${r.id}','${s}')">Mark ${s}</button>`)
-            .join('')}
+        <div class="room-body">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="font-size:1.1rem;">Room ${r.roomNumber}</strong>
+            ${statusBadge(r.status)}
+          </div>
+          <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+            ${['Available', 'Dirty', 'Maintenance']
+              .filter((s) => s !== r.status && r.status !== 'Occupied')
+              .map((s) => `<button class="btn btn-outline btn-sm" onclick="setRoomStatus('${r.id}','${s}')">Mark ${s}</button>`)
+              .join('')}
+            <button class="btn btn-outline btn-sm" onclick="openRateModal('${r.id}','${r.roomNumber}',${r.baseRate})">Edit Rate</button>
+          </div>
         </div>
-      </div>
-    `)
+      </div>`;
+    })
     .join('');
 }
+
+window.openRateModal = (id, roomNum, rate) => {
+  document.getElementById('rateRoomId').value = id;
+  document.getElementById('rateModalTitle').textContent = `Update Room ${roomNum} Nightly Rate`;
+  document.getElementById('rateAmount').value = rate;
+  document.getElementById('rateModal').classList.add('open');
+};
+
+document.getElementById('rateForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  try {
+    await apiFetch(`/api/v1/rooms/${document.getElementById('rateRoomId').value}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ baseRate: Number(document.getElementById('rateAmount').value) }),
+    });
+    closeModal('rateModal');
+    showToast('Room tariff updated');
+    loadRooms();
+  } catch (err) {
+    showToast(err.message, true);
+  }
+});
 
 window.setRoomStatus = async (roomId, status) => {
   try {
@@ -225,7 +348,7 @@ async function loadBookings() {
           <td><strong>${b.guestName}</strong><div style="font-size:0.78rem;color:var(--muted);">${b.guestPhone}</div></td>
           <td>Room ${b.roomNumber}<div style="font-size:0.75rem;color:var(--muted);">${b.roomCategory}</div></td>
           <td>${b.checkInDate} &rarr; ${b.checkOutDate}<div style="font-size:0.75rem;color:var(--muted);">${b.nights} night(s)</div></td>
-          <td>${statusBadge(b.status)}${b.wifiCode ? `<div style="font-size:0.72rem;color:var(--primary);margin-top:0.2rem;">Wi-Fi: ${b.wifiCode}</div>` : ''}</td>
+          <td>${statusBadge(b.status)}${b.wifiCode ? `<div style="font-size:0.72rem;color:var(--primary);margin-top:0.2rem;"><i class="fa-solid fa-wifi"></i> ${b.wifiCode}</div>` : ''}</td>
           <td>
             <div>Total: <strong>${fmt(b.totalAmount)}</strong></div>
             <div style="font-size:0.78rem;color:${b.balanceAmount > 0 ? 'var(--danger)' : 'var(--success)'};">Bal: ${fmt(b.balanceAmount)} (${b.paymentStatus})</div>
@@ -287,7 +410,7 @@ document.getElementById('walkInForm').addEventListener('submit', async (e) => {
     });
     closeModal('walkInModal');
     showToast(`Created reservation ${b.bookingCode}`);
-    loadBookings();
+    switchTab('bookings');
   } catch (err) {
     showToast(err.message, true);
   }
@@ -419,7 +542,7 @@ async function loadReports() {
   cachedPayments = payments;
   document.getElementById('auditList').innerHTML = summary.recentAudits.length
     ? summary.recentAudits
-        .map((a) => `<div style="padding:0.4rem 0;border-bottom:1px solid var(--border);font-size:0.86rem;"><strong>${a.audit_date}</strong> &bull; Occupancy: ${a.occupancy_rate}% &bull; Revenue: ${fmt(a.total_revenue)} &bull; Expired Pending: ${a.expired_pending_count} &bull; No-Shows: ${a.no_show_marked_count} (by ${a.run_by})</div>`)
+        .map((a) => `<div style="padding:0.45rem 0;border-bottom:1px solid var(--border);font-size:0.86rem;"><strong>${a.audit_date}</strong> &bull; Occupancy: ${a.occupancy_rate}% &bull; Revenue: ${fmt(a.total_revenue)} &bull; Expired Pending: ${a.expired_pending_count} &bull; No-Shows: ${a.no_show_marked_count} (by ${a.run_by})</div>`)
         .join('')
     : '<p style="font-size:0.86rem;color:var(--muted);">No night audits executed yet.</p>';
 

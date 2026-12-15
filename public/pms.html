@@ -4,20 +4,24 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AuraStay PMS — Staff &amp; Admin Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <link rel="stylesheet" href="/css/styles.css" />
 </head>
 <body>
   <!-- Login View -->
-  <div id="loginView" style="min-height:100vh;display:grid;place-items:center;padding:1.5rem;background:linear-gradient(135deg,#0a3540,#145466);">
-    <div class="card" style="width:100%;max-width:440px;padding:2rem;">
-      <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:1rem;">
+  <div id="loginView" style="min-height:100vh;display:grid;place-items:center;padding:1.5rem;background:linear-gradient(135deg,rgba(7,29,36,0.88),rgba(15,76,92,0.84)),url('/images/hero-hotel.jpg') center/cover no-repeat;">
+    <div class="card" style="width:100%;max-width:450px;padding:2.2rem;box-shadow:var(--shadow-lg);">
+      <div style="display:flex;align-items:center;gap:0.85rem;margin-bottom:1.2rem;">
         <div class="brand-badge">AS</div>
         <div>
-          <h2 style="font-size:1.3rem;">AuraStay Staff PMS</h2>
+          <h2 style="font-size:1.45rem;">AuraStay Staff PMS</h2>
           <p style="font-size:0.84rem;color:var(--muted);">Property Management System Portal</p>
         </div>
       </div>
-      <form id="loginForm" style="display:grid;gap:0.9rem;">
+      <form id="loginForm" style="display:grid;gap:0.95rem;">
         <div class="field">
           <label for="loginUser">Username</label>
           <input id="loginUser" type="text" required value="admin" />
@@ -26,17 +30,17 @@
           <label for="loginPass">Password</label>
           <input id="loginPass" type="password" required value="admin123" />
         </div>
-        <button type="submit" class="btn btn-primary" style="width:100%;">Sign In to PMS</button>
+        <button type="submit" class="btn btn-primary" style="width:100%;"><i class="fa-solid fa-right-to-bracket"></i> Sign In to PMS</button>
       </form>
-      <div style="margin-top:1.1rem;padding-top:1rem;border-top:1px solid var(--border);font-size:0.8rem;color:var(--muted);">
-        <div style="font-weight:700;margin-bottom:0.4rem;">Quick Demo Roles:</div>
-        <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+      <div style="margin-top:1.25rem;padding-top:1rem;border-top:1px solid var(--border);font-size:0.8rem;color:var(--muted);">
+        <div style="font-weight:700;margin-bottom:0.45rem;">Quick Demo Roles:</div>
+        <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
           <button type="button" class="btn btn-outline btn-sm demo-login" data-u="admin" data-p="admin123">Admin</button>
           <button type="button" class="btn btn-outline btn-sm demo-login" data-u="manager" data-p="manager123">Manager</button>
           <button type="button" class="btn btn-outline btn-sm demo-login" data-u="reception" data-p="reception123">Reception</button>
           <button type="button" class="btn btn-outline btn-sm demo-login" data-u="housekeeping" data-p="hk123">Housekeeping</button>
         </div>
-        <div style="margin-top:0.75rem;"><a href="/" style="color:var(--primary);font-weight:600;">&larr; Back to Guest Booking Portal</a></div>
+        <div style="margin-top:0.85rem;"><a href="/" style="color:var(--primary);font-weight:600;"><i class="fa-solid fa-arrow-left"></i> Back to Guest Booking Portal</a></div>
       </div>
     </div>
   </div>
@@ -47,52 +51,78 @@
       <div class="brand">
         <div class="brand-badge">AS</div>
         <div>
-          <div>AuraStay PMS</div>
+          <div class="serif" style="font-size:1.15rem;">AuraStay PMS</div>
           <div id="staffMeta" style="font-size:0.72rem;opacity:0.78;font-weight:400;"></div>
         </div>
       </div>
       <nav class="sidebar-nav">
-        <button type="button" class="nav-tab active" data-tab="overview">Overview &amp; KPIs</button>
-        <button type="button" class="nav-tab" data-tab="rooms">Rooms &amp; Rack</button>
-        <button type="button" class="nav-tab" data-tab="bookings">Reservations</button>
-        <button type="button" class="nav-tab" data-tab="guests">Guest CRM</button>
-        <button type="button" class="nav-tab" data-tab="housekeeping">Housekeeping</button>
-        <button type="button" class="nav-tab" data-tab="reports">Billing &amp; Night Audit</button>
+        <button type="button" class="nav-tab active" data-tab="overview"><i class="fa-solid fa-chart-line"></i> Overview &amp; KPIs</button>
+        <button type="button" class="nav-tab" data-tab="calendar"><i class="fa-regular fa-calendar-days"></i> Availability Calendar</button>
+        <button type="button" class="nav-tab" data-tab="rooms"><i class="fa-solid fa-bed"></i> Rooms &amp; Rack</button>
+        <button type="button" class="nav-tab" data-tab="bookings"><i class="fa-solid fa-clipboard-list"></i> Reservations</button>
+        <button type="button" class="nav-tab" data-tab="guests"><i class="fa-solid fa-users"></i> Guest CRM</button>
+        <button type="button" class="nav-tab" data-tab="housekeeping"><i class="fa-solid fa-broom"></i> Housekeeping</button>
+        <button type="button" class="nav-tab" data-tab="reports"><i class="fa-solid fa-file-invoice-dollar"></i> Billing &amp; Night Audit</button>
       </nav>
-      <div style="margin-top:auto;display:grid;gap:0.5rem;">
-        <a href="/" class="btn btn-outline btn-sm" style="background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.2);">Guest Portal</a>
-        <button type="button" id="logoutBtn" class="btn btn-danger btn-sm">Sign Out</button>
+      <div style="margin-top:auto;display:grid;gap:0.55rem;">
+        <button type="button" id="themeToggleBtn" class="btn btn-outline btn-sm" style="background:rgba(255,255,255,0.08);color:#fff;border-color:rgba(255,255,255,0.18);">
+          <i class="fa-solid fa-circle-half-stroke"></i> Toggle Theme
+        </button>
+        <a href="/" class="btn btn-outline btn-sm" style="background:rgba(255,255,255,0.08);color:#fff;border-color:rgba(255,255,255,0.18);">
+          <i class="fa-solid fa-globe"></i> Guest Portal
+        </a>
+        <button type="button" id="logoutBtn" class="btn btn-danger btn-sm"><i class="fa-solid fa-right-from-bracket"></i> Sign Out</button>
       </div>
     </aside>
 
     <main class="pms-main">
       <!-- Overview Tab -->
       <section id="tab-overview" class="tab-panel">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;flex-wrap:wrap;gap:0.5rem;">
+        <div class="pms-topbar">
           <div>
-            <h2>Hotel Operations Overview</h2>
-            <p style="color:var(--muted);font-size:0.9rem;">Real-time occupancy, ADR, RevPAR, and front-desk metrics</p>
+            <h2 style="font-size:1.65rem;">Hotel Operations Overview</h2>
+            <p style="color:var(--muted);font-size:0.9rem;">Live occupancy, ADR, RevPAR, room status distribution, and channel revenue</p>
           </div>
-          <button type="button" class="btn btn-primary btn-sm" id="refreshAllBtn">Refresh Live Data</button>
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline btn-sm" id="refreshAllBtn"><i class="fa-solid fa-rotate"></i> Refresh</button>
+            <button type="button" class="btn btn-accent btn-sm" onclick="document.getElementById('openWalkInBtn').click()"><i class="fa-solid fa-plus"></i> Quick Walk-In</button>
+          </div>
         </div>
         <div id="kpiGrid" class="kpi-grid"></div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1.25rem;">
           <div class="card">
-            <h3 style="margin-bottom:0.75rem;">Revenue by Room Category</h3>
+            <h3 style="margin-bottom:0.85rem;font-size:1.2rem;">Revenue by Room Category</h3>
             <div id="catBreakdown"></div>
           </div>
           <div class="card">
-            <h3 style="margin-bottom:0.75rem;">Revenue by Booking Channel</h3>
+            <h3 style="margin-bottom:0.85rem;font-size:1.2rem;">Revenue by Booking Channel</h3>
             <div id="sourceBreakdown"></div>
           </div>
         </div>
       </section>
 
+      <!-- Availability Calendar Tab -->
+      <section id="tab-calendar" class="tab-panel hidden">
+        <div class="pms-topbar">
+          <div>
+            <h2 style="font-size:1.65rem;">10-Day Room Availability Matrix</h2>
+            <p style="color:var(--muted);font-size:0.9rem;">Color-coded stay occupancy across all hotel rooms</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" id="refreshCalBtn"><i class="fa-solid fa-rotate"></i> Reload Grid</button>
+        </div>
+        <div class="table-wrap">
+          <table id="calendarTable"></table>
+        </div>
+      </section>
+
       <!-- Rooms Tab -->
       <section id="tab-rooms" class="tab-panel hidden">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
-          <h2>Room Inventory &amp; Live Rack</h2>
-          <select id="roomStatusFilter" style="padding:0.45rem 0.7rem;border-radius:8px;border:1px solid var(--border);">
+        <div class="pms-topbar">
+          <div>
+            <h2 style="font-size:1.65rem;">Room Inventory &amp; Live Rack</h2>
+            <p style="color:var(--muted);font-size:0.9rem;">Update room readiness status and nightly tariffs</p>
+          </div>
+          <select id="roomStatusFilter" style="padding:0.5rem 0.85rem;border-radius:9px;border:1px solid var(--border);background:var(--surface);color:var(--ink);">
             <option value="">All Statuses</option>
             <option value="Available">Available</option>
             <option value="Occupied">Occupied</option>
@@ -105,11 +135,14 @@
 
       <!-- Bookings Tab -->
       <section id="tab-bookings" class="tab-panel hidden">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:0.75rem;">
-          <h2>Reservations &amp; Front Desk</h2>
-          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
-            <input type="text" id="bookingSearch" placeholder="Search code, guest, room..." style="padding:0.45rem 0.75rem;border:1px solid var(--border);border-radius:8px;" />
-            <select id="bookingStatusFilter" style="padding:0.45rem 0.7rem;border:1px solid var(--border);border-radius:8px;">
+        <div class="pms-topbar">
+          <div>
+            <h2 style="font-size:1.65rem;">Reservations &amp; Front Desk</h2>
+            <p style="color:var(--muted);font-size:0.9rem;">Manage check-ins, check-outs, payments, and GST invoices</p>
+          </div>
+          <div style="display:flex;gap:0.55rem;flex-wrap:wrap;">
+            <input type="text" id="bookingSearch" placeholder="Search code, guest, room..." style="padding:0.5rem 0.8rem;border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--ink);" />
+            <select id="bookingStatusFilter" style="padding:0.5rem 0.75rem;border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--ink);">
               <option value="">All Statuses</option>
               <option value="Pending">Pending</option>
               <option value="Confirmed">Confirmed</option>
@@ -118,7 +151,7 @@
               <option value="Completed">Completed</option>
               <option value="Cancelled">Cancelled</option>
             </select>
-            <button type="button" class="btn btn-primary btn-sm" id="openWalkInBtn">+ New Booking</button>
+            <button type="button" class="btn btn-primary btn-sm" id="openWalkInBtn"><i class="fa-solid fa-plus"></i> New Booking</button>
           </div>
         </div>
         <div class="table-wrap">
@@ -141,9 +174,12 @@
 
       <!-- Guests Tab -->
       <section id="tab-guests" class="tab-panel hidden">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:0.5rem;">
-          <h2>Guest CRM Directory</h2>
-          <input type="text" id="guestSearch" placeholder="Search name, phone, email..." style="padding:0.45rem 0.75rem;border:1px solid var(--border);border-radius:8px;" />
+        <div class="pms-topbar">
+          <div>
+            <h2 style="font-size:1.65rem;">Guest CRM Directory</h2>
+            <p style="color:var(--muted);font-size:0.9rem;">Guest profiles, Govt ID records, VIP status, and lifetime spend</p>
+          </div>
+          <input type="text" id="guestSearch" placeholder="Search name, phone, email..." style="padding:0.5rem 0.8rem;border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--ink);" />
         </div>
         <div class="table-wrap">
           <table>
@@ -164,9 +200,12 @@
 
       <!-- Housekeeping Tab -->
       <section id="tab-housekeeping" class="tab-panel hidden">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:0.5rem;">
-          <h2>Housekeeping &amp; Maintenance</h2>
-          <button type="button" class="btn btn-primary btn-sm" id="openNewHkBtn">+ New Task</button>
+        <div class="pms-topbar">
+          <div>
+            <h2 style="font-size:1.65rem;">Housekeeping &amp; Maintenance</h2>
+            <p style="color:var(--muted);font-size:0.9rem;">Completing open tasks automatically marks unoccupied rooms Available</p>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="openNewHkBtn"><i class="fa-solid fa-plus"></i> New Task</button>
         </div>
         <div class="table-wrap">
           <table>
@@ -188,15 +227,18 @@
 
       <!-- Billing & Night Audit Tab -->
       <section id="tab-reports" class="tab-panel hidden">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:0.5rem;">
-          <h2>Payments Ledger &amp; Night Audit</h2>
-          <div style="display:flex;gap:0.5rem;">
-            <button type="button" class="btn btn-outline btn-sm" id="exportCsvBtn">Export Payments CSV</button>
-            <button type="button" class="btn btn-accent btn-sm" id="runNightAuditBtn">Run Night Audit</button>
+        <div class="pms-topbar">
+          <div>
+            <h2 style="font-size:1.65rem;">Payments Ledger &amp; Night Audit</h2>
+            <p style="color:var(--muted);font-size:0.9rem;">Financial receipts, CSV exports, and end-of-day audit snapshots</p>
+          </div>
+          <div style="display:flex;gap:0.55rem;">
+            <button type="button" class="btn btn-outline btn-sm" id="exportCsvBtn"><i class="fa-solid fa-download"></i> Export CSV</button>
+            <button type="button" class="btn btn-accent btn-sm" id="runNightAuditBtn"><i class="fa-solid fa-moon"></i> Run Night Audit</button>
           </div>
         </div>
         <div class="card" style="margin-bottom:1.25rem;">
-          <h3 style="margin-bottom:0.65rem;">Recent Night Audit Snapshots</h3>
+          <h3 style="margin-bottom:0.65rem;font-size:1.15rem;">Recent Night Audit Snapshots</h3>
           <div id="auditList"></div>
         </div>
         <div class="table-wrap">
@@ -355,6 +397,26 @@
         </div>
         <div class="full" style="display:flex;justify-content:flex-end;">
           <button type="submit" class="btn btn-primary">Create Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Room Rate Modal -->
+  <div id="rateModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="rateModalTitle">Update Room Rate</h3>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('rateModal')">Close</button>
+      </div>
+      <form id="rateForm" class="form-grid">
+        <input type="hidden" id="rateRoomId" />
+        <div class="field full">
+          <label>Nightly Base Rate (INR)</label>
+          <input type="number" id="rateAmount" min="500" step="50" required />
+        </div>
+        <div class="full" style="display:flex;justify-content:flex-end;">
+          <button type="submit" class="btn btn-primary">Update Rate</button>
         </div>
       </form>
     </div>

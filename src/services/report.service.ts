@@ -165,3 +165,73 @@ export function runNightAudit(actorName: string) {
     };
   });
 }
+
+export function getRoomCalendar(startDate?: string, days = 10) {
+  const db = getDb();
+  const base = startDate ? new Date(`${startDate}T00:00:00Z`) : new Date();
+  const dates: string[] = [];
+  for (let i = 0; i < days; i++) {
+    const d = new Date(base);
+    d.setUTCDate(d.getUTCDate() + i);
+    dates.push(d.toISOString().slice(0, 10));
+  }
+  const rangeStart = dates[0];
+  const endDateObj = new Date(`${dates[dates.length - 1]}T00:00:00Z`);
+  endDateObj.setUTCDate(endDateObj.getUTCDate() + 1);
+  const rangeEnd = endDateObj.toISOString().slice(0, 10);
+
+  const rooms = db
+    .prepare('SELECT id, room_number, floor, category, base_rate, status FROM rooms ORDER BY room_number ASC')
+    .all() as Array<{
+      id: string;
+      room_number: string;
+      floor: number;
+      category: string;
+      base_rate: number;
+      status: string;
+    }>;
+
+  const bookings = db
+    .prepare(`
+      SELECT b.id, b.booking_code, b.room_id, b.check_in_date, b.check_out_date, b.status, g.full_name as guest_name
+      FROM bookings b
+      JOIN guests g ON g.id = b.guest_id
+      WHERE b.status IN ('Pending', 'Confirmed', 'Checked In')
+        AND b.check_in_date < ?
+        AND b.check_out_date > ?
+    `)
+    .all(rangeEnd, rangeStart) as Array<{
+      id: string;
+      booking_code: string;
+      room_id: string;
+      check_in_date: string;
+      check_out_date: string;
+      status: string;
+      guest_name: string;
+    }>;
+
+  const matrix = rooms.map((r) => {
+    const cells = dates.map((day) => {
+      const match = bookings.find(
+        (b) => b.room_id === r.id && b.check_in_date <= day && b.check_out_date > day,
+      );
+      return {
+        date: day,
+        bookingCode: match ? match.booking_code : null,
+        guestName: match ? match.guest_name : null,
+        bookingStatus: match ? match.status : null,
+      };
+    });
+    return {
+      roomId: r.id,
+      roomNumber: r.room_number,
+      floor: r.floor,
+      category: r.category,
+      baseRate: r.base_rate,
+      roomStatus: r.status,
+      cells,
+    };
+  });
+
+  return { dates, rooms: matrix };
+}

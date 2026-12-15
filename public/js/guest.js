@@ -1,5 +1,12 @@
 const fmt = (n) => '₹' + Number(n || 0).toLocaleString('en-IN');
 
+const ROOM_IMAGES = {
+  Standard: '/images/room-standard.jpg',
+  Deluxe: '/images/room-deluxe.jpg',
+  'Executive Suite': '/images/room-suite.jpg',
+  'Family Villa': '/images/room-villa.jpg',
+};
+
 const checkInEl = document.getElementById('checkIn');
 const checkOutEl = document.getElementById('checkOut');
 const guestsEl = document.getElementById('guestsCount');
@@ -18,7 +25,7 @@ let selectedRoom = null;
 
 function showToast(msg, isErr = false) {
   toastEl.textContent = msg;
-  toastEl.style.background = isErr ? '#991b1b' : '#0a3540';
+  toastEl.style.background = isErr ? '#991b1b' : '#092e38';
   toastEl.classList.add('show');
   setTimeout(() => toastEl.classList.remove('show'), 3500);
 }
@@ -63,34 +70,37 @@ async function fetchRooms(useDates = true) {
   }
 
   if (currentRooms.length === 0) {
-    roomsGrid.innerHTML = `<div class="card" style="grid-column:1/-1;text-align:center;color:var(--muted);">No rooms match your selected dates/filters. Try adjusting dates or guest count.</div>`;
+    roomsGrid.innerHTML = `<div class="card" style="grid-column:1/-1;text-align:center;color:var(--muted);">No rooms match your selected dates or filters. Try adjusting dates or guest count.</div>`;
     return;
   }
 
   roomsGrid.innerHTML = currentRooms
-    .map((r) => `
+    .map((r) => {
+      const img = ROOM_IMAGES[r.category] || '/images/room-standard.jpg';
+      return `
       <div class="card room-card">
-        <div class="room-banner">
-          <div>
-            <div class="room-num">Room ${r.roomNumber}</div>
-            <div style="font-size:0.85rem;color:var(--muted);">${r.category} • Floor ${r.floor}</div>
-          </div>
-          <div style="text-align:right;">
-            <div class="price-tag">${fmt(r.baseRate)}</div>
-            <div style="font-size:0.74rem;color:var(--muted);">per night + GST</div>
-          </div>
+        <div class="room-photo-wrap">
+          <img class="room-photo" src="${img}" alt="${r.category} Room ${r.roomNumber}" loading="lazy" />
+          <span class="room-photo-tag">${r.category} &bull; Floor ${r.floor}</span>
+          <div class="room-price-pill">${fmt(r.baseRate)} <span>/ night</span></div>
         </div>
-        <p style="font-size:0.88rem;color:var(--muted);">${r.description}</p>
-        <div class="chips">
-          <span class="chip">Up to ${r.maxOccupancy} guests</span>
-          ${r.amenities.map((a) => `<span class="chip">${a}</span>`).join('')}
-        </div>
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:0.25rem;">
-          <span class="badge badge-success">Available for dates</span>
-          <button class="btn btn-primary btn-sm" onclick="openBookingModal('${r.id}')">Book Room</button>
+        <div class="room-body">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <h3 style="font-size:1.25rem;">Room ${r.roomNumber}</h3>
+            <span class="badge badge-success"><i class="fa-solid fa-circle-check"></i> Available</span>
+          </div>
+          <p style="font-size:0.88rem;color:var(--muted);flex:1;">${r.description}</p>
+          <div class="chips">
+            <span class="chip"><i class="fa-solid fa-users"></i> Up to ${r.maxOccupancy}</span>
+            ${r.amenities.map((a) => `<span class="chip">${a}</span>`).join('')}
+          </div>
+          <button class="btn btn-primary" style="width:100%;margin-top:0.25rem;" onclick="openBookingModal('${r.id}')">
+            <i class="fa-regular fa-calendar-plus"></i> Reserve Room ${r.roomNumber}
+          </button>
         </div>
       </div>
-    `)
+    `;
+    })
     .join('');
 }
 
@@ -106,9 +116,10 @@ window.openBookingModal = (roomId) => {
   document.getElementById('bookRoomId').value = selectedRoom.id;
   document.getElementById('modalTitle').textContent = `Reserve Room ${selectedRoom.roomNumber} (${selectedRoom.category})`;
   document.getElementById('quoteSummary').innerHTML = `
-    <strong>Stay:</strong> ${checkInEl.value} &rarr; ${checkOutEl.value} (${nights} night${nights > 1 ? 's' : ''})<br/>
-    <strong>Room Subtotal:</strong> ${fmt(subtotal)} + GST (${Math.round(taxRate * 100)}%): ${fmt(tax)}<br/>
-    <strong>Total Payable:</strong> <span style="font-size:1.05rem;color:var(--primary-dark);font-weight:800;">${fmt(total)}</span>
+    <div style="display:flex;justify-content:space-between;"><span>Stay Window:</span><strong>${checkInEl.value} &rarr; ${checkOutEl.value} (${nights} night${nights > 1 ? 's' : ''})</strong></div>
+    <div style="display:flex;justify-content:space-between;"><span>Room Subtotal:</span><span>${fmt(subtotal)}</span></div>
+    <div style="display:flex;justify-content:space-between;"><span>GST (${Math.round(taxRate * 100)}%):</span><span>${fmt(tax)}</span></div>
+    <div style="display:flex;justify-content:space-between;border-top:1px solid rgba(0,0,0,0.1);padding-top:0.4rem;margin-top:0.4rem;font-size:1.05rem;"><strong>Total Payable:</strong><strong style="color:var(--primary-dark);">${fmt(total)}</strong></div>
   `;
   document.getElementById('advanceAmount').value = Math.round(total * 0.3);
   bookForm.classList.remove('hidden');
@@ -159,14 +170,14 @@ bookForm.addEventListener('submit', async (e) => {
   bookingConfirmation.classList.remove('hidden');
   bookingConfirmation.innerHTML = `
     <div style="background:var(--success-bg);color:var(--success);padding:1rem;border-radius:10px;margin-bottom:1rem;">
-      <strong>Reservation Confirmed!</strong> Your booking code is <strong style="font-size:1.15rem;">${b.bookingCode}</strong>.
+      <strong><i class="fa-solid fa-circle-check"></i> Reservation Confirmed!</strong> Your booking code is <strong style="font-size:1.15rem;">${b.bookingCode}</strong>.
     </div>
     <p style="font-size:0.9rem;margin-bottom:0.85rem;">
-      Guest: <strong>${b.guestName}</strong> | Room: <strong>${b.roomNumber}</strong><br/>
+      Guest: <strong>${b.guestName}</strong> | Room: <strong>${b.roomNumber} (${b.roomCategory})</strong><br/>
       Status: <strong>${b.status}</strong> | Paid: <strong>${fmt(b.paidAmount)}</strong> | Balance: <strong>${fmt(b.balanceAmount)}</strong>
     </p>
     <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
-      <a class="btn btn-primary btn-sm" href="/invoice.html?id=${b.bookingCode}" target="_blank">View GST Tax Invoice</a>
+      <a class="btn btn-primary btn-sm" href="/invoice.html?id=${b.bookingCode}" target="_blank"><i class="fa-solid fa-file-invoice"></i> View GST Tax Invoice</a>
       <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('bookingModal').classList.remove('open')">Done</button>
     </div>
   `;
@@ -200,11 +211,11 @@ document.getElementById('lookupForm').addEventListener('submit', async (e) => {
         <div>
           <strong>${b.bookingCode}</strong> &mdash; ${b.guestName} (Room ${b.roomNumber}, ${b.roomCategory})<br/>
           <span style="font-size:0.85rem;color:var(--muted);">${b.checkInDate} to ${b.checkOutDate} &bull; Total ${fmt(b.totalAmount)} &bull; Balance ${fmt(b.balanceAmount)}</span>
-          ${b.wifiCode ? `<div style="font-size:0.82rem;color:var(--primary);font-weight:700;">Wi-Fi Access Code: ${b.wifiCode}</div>` : ''}
+          ${b.wifiCode ? `<div style="font-size:0.82rem;color:var(--primary);font-weight:700;margin-top:0.2rem;"><i class="fa-solid fa-wifi"></i> Wi-Fi Access Code: ${b.wifiCode}</div>` : ''}
         </div>
         <div style="display:flex;gap:0.5rem;align-items:center;">
           <span class="badge badge-info">${b.status}</span>
-          <a class="btn btn-outline btn-sm" href="/invoice.html?id=${b.bookingCode}" target="_blank">Tax Invoice</a>
+          <a class="btn btn-outline btn-sm" href="/invoice.html?id=${b.bookingCode}" target="_blank"><i class="fa-solid fa-file-invoice"></i> Tax Invoice</a>
         </div>
       </div>
     `)
